@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Department Officer Dashboard{% endblock %}
+{% block page_title %}Department Complaint Queue{% endblock %}
+{% block sidebar %}{% include "partials/sidebar.html" %}{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm p-3 mb-3">
+    <form method="GET" class="row g-2 align-items-center">
+        <div class="col-md-4">
+            <select name="status" class="form-select form-select-sm">
+                <option value="">All Statuses</option>
+                {% for s in ['Submitted', 'Under Review', 'Assigned', 'In Progress', 'Resolved', 'Reopened'] %}
+                    <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <select name="priority" class="form-select form-select-sm">
+                <option value="">All Priorities</option>
+                {% for p in ['Low', 'Medium', 'High', 'Critical'] %}
+                    <option value="{{ p }}" {% if priority_filter == p %}selected{% endif %}>{{ p }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4 d-grid">
+            <button type="submit" class="btn btn-primary btn-sm">Filter Queue</button>
+        </div>
+    </form>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Code</th>
+                    <th>Title &amp; Location</th>
+                    <th>Citizen</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in complaints %}
+                <tr>
+                    <td class="fw-semibold text-primary">{{ c.tracking_code }}</td>
+                    <td>
+                        <div class="fw-semibold">{{ c.title }}</div>
+                        <small class="text-muted">{{ c.location }}</small>
+                    </td>
+                    <td>{{ c.citizen_name }}</td>
+                    <td><span class="badge bg-secondary-subtle text-dark">{{ c.priority }}</span></td>
+                    <td><span class="badge bg-info-subtle text-dark">{{ c.status }}</span></td>
+                    <td>
+                        <a href="{{ url_for('officer.complaint_detail', complaint_id=c.id) }}" class="btn btn-sm btn-primary">Review &amp; Assign</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center py-4 text-muted">No complaints in your department queue.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

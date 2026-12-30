@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Field Worker Dashboard{% endblock %}
+{% block page_title %}My Assigned Tasks{% endblock %}
+{% block sidebar %}{% include "partials/sidebar.html" %}{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Complaint</th>
+                    <th>Location</th>
+                    <th>Priority</th>
+                    <th>Task Status</th>
+                    <th>Assigned At</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in tasks %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold text-primary">{{ t.tracking_code }}</div>
+                        <div class="small">{{ t.complaint_title }}</div>
+                    </td>
+                    <td>{{ t.location }}</td>
+                    <td><span class="badge bg-secondary-subtle text-dark">{{ t.priority }}</span></td>
+                    <td><span class="badge bg-info-subtle text-dark">{{ t.status }}</span></td>
+                    <td class="small text-muted">{{ t.assigned_at }}</td>
+                    <td>
+                        <a href="{{ url_for('worker.task_detail', task_id=t.id) }}" class="btn btn-sm btn-primary">Open Task</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center py-4 text-muted">No tasks assigned to you yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
