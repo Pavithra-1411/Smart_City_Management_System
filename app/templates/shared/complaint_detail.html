@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Complaint {{ complaint.tracking_code }}{% endblock %}
+{% block page_title %}Complaint {{ complaint.tracking_code }}{% endblock %}
+{% block sidebar %}{% include "partials/sidebar.html" %}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <h2 class="h5 fw-bold mb-0">{{ complaint.title }}</h2>
+                <span class="badge bg-info-subtle text-dark fs-6">{{ complaint.status }}</span>
+            </div>
+            <div class="text-muted small mb-3">
+                Category: <strong>{{ complaint.category_name }}</strong> |
+                Department: <strong>{{ complaint.department_name or 'Unassigned' }}</strong> |
+                Priority: <strong>{{ complaint.priority }}</strong>
+            </div>
+            <p class="mb-2"><i class="bi bi-geo-alt text-primary"></i> <strong>Location:</strong> {{ complaint.location }}</p>
+            <p class="mb-3">{{ complaint.description }}</p>
+            {% if complaint.image_path %}
+                <img src="{{ url_for('static', filename=complaint.image_path) }}" class="img-fluid rounded border" style="max-height: 280px;" alt="Complaint evidence">
+            {% endif %}
+        </div>
+
+        <div class="card border-0 shadow-sm p-4 mb-4">
+            <h3 class="h6 fw-bold mb-3">Status Timeline</h3>
+            <ul class="list-group list-group-flush">
+                {% for h in history %}
+                <li class="list-group-item px-0">
+                    <div class="d-flex justify-content-between">
+                        <span class="fw-semibold">{{ h.new_status }}</span>
+                        <small class="text-muted">{{ h.created_at }}</small>
+                    </div>
+                    <div class="small text-muted">{{ h.remarks or '' }} {% if h.actor_name %}— by {{ h.actor_name }} ({{ h.actor_role }}){% endif %}</div>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        {% if tasks %}
+        <div class="card border-0 shadow-sm p-4">
+            <h3 class="h6 fw-bold mb-3">Field Tasks &amp; Verification Evidence</h3>
+            {% for t in tasks %}
+            <div class="border rounded p-3 mb-3">
+                <div class="d-flex justify-content-between mb-1">
+                    <strong>Worker: {{ t.worker_name }}</strong>
+                    <span class="badge bg-secondary-subtle text-dark">{{ t.status }}</span>
+                </div>
+                <p class="small mb-2">{{ t.worker_notes or 'No notes yet.' }}</p>
+                {% if t.completion_image_path %}
+                    <img src="{{ url_for('static', filename=t.completion_image_path) }}" class="img-fluid rounded border mb-2" style="max-height: 200px;" alt="Completion photo">
+                {% endif %}
+                {% if current_user.role == 'officer' and t.status == 'Completed' %}
+                    <form method="POST" action="{{ url_for('officer.verify_resolution', complaint_id=complaint.id) }}" class="mt-2 d-flex gap-2">
+                        <input type="hidden" name="task_id" value="{{ t.id }}">
+                        <input type="text" name="remarks" class="form-control form-control-sm" placeholder="Verification remarks...">
+                        <button name="decision" value="approve" class="btn btn-sm btn-success" type="submit">Verify &amp; Resolve</button>
+                        <button name="decision" value="reject" class="btn btn-sm btn-warning" type="submit">Reopen</button>
+                    </form>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-lg-4">
+        {% if current_user.role == 'officer' %}
+        <div class="card border-0 shadow-sm p-3 mb-3">
+            <h3 class="h6 fw-bold mb-2">Update Priority</h3>
+            <form method="POST" action="{{ url_for('officer.set_priority', complaint_id=complaint.id) }}" class="d-flex gap-2">
+                <select name="priority" class="form-select form-select-sm">
+                    {% for p in ['Low', 'Medium', 'High', 'Critical'] %}
+                        <option value="{{ p }}" {% if complaint.priority == p %}selected{% endif %}>{{ p }}</option>
+                    {% endfor %}
+                </select>
+                <button class="btn btn-sm btn-outline-primary" type="submit">Update</button>
+            </form>
+        </div>
+
+        <div class="card border-0 shadow-sm p-3 mb-3">
+            <h3 class="h6 fw-bold mb-2">Assign Field Worker</h3>
+            <form method="POST" action="{{ url_for('officer.assign_worker', complaint_id=complaint.id) }}">
+                <select name="worker_id" class="form-select form-select-sm mb-2" required>
+                    {% for w in workers %}
+                        <option value="{{ w.id }}">{{ w.full_name }}</option>
+                    {% else %}
+                        <option value="">No workers in department</option>
+                    {% endfor %}
+                </select>
+                <button class="btn btn-sm btn-primary w-100" type="submit" {% if not workers %}disabled{% endif %}>Assign Task</button>
+            </form>
+        </div>
+        {% endif %}
+
+        {% if current_user.role == 'citizen' and complaint.status == 'Resolved' %}
+        <div class="card border-0 shadow-sm p-3">
+            <h3 class="h6 fw-bold mb-2">Citizen Feedback</h3>
+            {% if feedback %}
+                <div class="mb-1">Rating: <strong>{{ feedback.rating }} / 5</strong></div>
+                <p class="small text-muted mb-0">{{ feedback.comments }}</p>
+            {% else %}
+                <form method="POST" action="{{ url_for('citizen.submit_feedback', complaint_id=complaint.id) }}">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Rating (1–5)</label>
+                        <select name="rating" class="form-select form-select-sm">
+                            <option value="5">5 - Excellent</option>
+                            <option value="4">4 - Good</option>
+                            <option value="3">3 - Average</option>
+                            <option value="2">2 - Poor</option>
+                            <option value="1">1 - Very Poor</option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <textarea name="comments" rows="3" class="form-control form-control-sm" placeholder="Share your experience..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-success btn-sm w-100">Submit Feedback</button>
+                </form>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

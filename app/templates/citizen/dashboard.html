@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Citizen Dashboard{% endblock %}
+{% block page_title %}My Complaints{% endblock %}
+{% block sidebar %}{% include "partials/sidebar.html" %}{% endblock %}
+{% block topbar_actions %}
+    <a href="{{ url_for('citizen.new_complaint') }}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg me-1"></i> New Complaint
+    </a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm p-3 mb-3">
+            <form method="GET" class="row g-2 align-items-center">
+                <div class="col-md-5">
+                    <input type="text" name="search" value="{{ search }}" class="form-control form-control-sm" placeholder="Search tracking code, title, or location...">
+                </div>
+                <div class="col-md-4">
+                    <select name="status" class="form-select form-select-sm">
+                        <option value="">All Statuses</option>
+                        {% for s in ['Submitted', 'Under Review', 'Assigned', 'In Progress', 'Resolved', 'Reopened'] %}
+                            <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 d-grid">
+                    <button class="btn btn-outline-primary btn-sm" type="submit">Filter</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Code</th>
+                            <th>Title &amp; Location</th>
+                            <th>Category</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in complaints %}
+                        <tr>
+                            <td class="fw-semibold text-primary">{{ c.tracking_code }}</td>
+                            <td>
+                                <div class="fw-semibold">{{ c.title }}</div>
+                                <small class="text-muted"><i class="bi bi-geo-alt"></i> {{ c.location }}</small>
+                            </td>
+                            <td>{{ c.category_name }}</td>
+                            <td><span class="badge bg-secondary-subtle text-dark">{{ c.priority }}</span></td>
+                            <td><span class="badge bg-info-subtle text-dark">{{ c.status }}</span></td>
+                            <td>
+                                <a href="{{ url_for('citizen.complaint_detail', complaint_id=c.id) }}" class="btn btn-sm btn-outline-primary">View</a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6" class="text-center py-4 text-muted">No complaints found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm p-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="h6 fw-bold mb-0">
+                    Notifications
+                    {% if unread_count > 0 %}
+                        <span class="badge bg-danger rounded-pill">{{ unread_count }}</span>
+                    {% endif %}
+                </h2>
+                <form method="POST" action="{{ url_for('citizen.mark_notifications_read') }}">
+                    <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none">Mark all read</button>
+                </form>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for n in notifications %}
+                <div class="list-group-item px-0 {% if not n.is_read %}fw-semibold{% endif %}">
+                    <div class="small">{{ n.message }}</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">{{ n.created_at }}</div>
+                </div>
+                {% else %}
+                <div class="text-muted small py-2">No notifications yet.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

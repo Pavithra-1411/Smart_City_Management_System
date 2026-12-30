@@ -1,0 +1,59 @@
+<aside class="app-sidebar d-flex flex-column p-3">
+    <a href="/" class="d-flex align-items-center gap-2 text-white text-decoration-none mb-4 px-2">
+        <i class="bi bi-buildings-fill fs-4 text-info"></i>
+        <span class="fs-5 fw-bold">SmartCity</span>
+    </a>
+    <div class="px-2 mb-3 small text-white-50 text-uppercase">
+        {{ current_user.role if current_user else '' }} Portal
+    </div>
+    <ul class="nav nav-pills flex-column gap-1 mb-auto">
+        {% if current_user and current_user.role == 'citizen' %}
+            <li class="nav-item">
+                <a href="{{ url_for('citizen.dashboard') }}" class="nav-link text-white {% if request.endpoint == 'citizen.dashboard' %}active{% endif %}">
+                    <i class="bi bi-speedometer2 me-2"></i> My Complaints
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('citizen.new_complaint') }}" class="nav-link text-white {% if request.endpoint == 'citizen.new_complaint' %}active{% endif %}">
+                    <i class="bi bi-plus-circle me-2"></i> Submit Complaint
+                </a>
+            </li>
+        {% elif current_user and current_user.role == 'admin' %}
+            <li class="nav-item">
+                <a href="{{ url_for('admin.dashboard') }}" class="nav-link text-white {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+                    <i class="bi bi-grid-1x2 me-2"></i> Overview &amp; Analytics
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('admin.manage_users') }}" class="nav-link text-white {% if request.endpoint == 'admin.manage_users' %}active{% endif %}">
+                    <i class="bi bi-people me-2"></i> Users &amp; Departments
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('admin.export_report') }}" class="nav-link text-white">
+                    <i class="bi bi-download me-2"></i> Export CSV Report
+                </a>
+            </li>
+        {% elif current_user and current_user.role == 'officer' %}
+            <li class="nav-item">
+                <a href="{{ url_for('officer.dashboard') }}" class="nav-link text-white {% if request.endpoint == 'officer.dashboard' %}active{% endif %}">
+                    <i class="bi bi-clipboard-check me-2"></i> Department Queue
+                </a>
+            </li>
+        {% elif current_user and current_user.role == 'worker' %}
+            <li class="nav-item">
+                <a href="{{ url_for('worker.dashboard') }}" class="nav-link text-white {% if request.endpoint == 'worker.dashboard' %}active{% endif %}">
+                    <i class="bi bi-tools me-2"></i> Assigned Tasks
+                </a>
+            </li>
+        {% endif %}
+    </ul>
+    <hr class="border-secondary">
+    <div class="px-2">
+        <div class="small fw-semibold text-white">{{ current_user.full_name if current_user else '' }}</div>
+        <div class="small text-white-50 mb-2">{{ current_user.email if current_user else '' }}</div>
+        <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-light btn-sm w-100">
+            <i class="bi bi-box-arrow-left me-1"></i> Logout
+        </a>
+    </div>
+</aside>

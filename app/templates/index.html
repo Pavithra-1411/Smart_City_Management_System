@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Smart City Service &amp; Grievance Portal{% endblock %}
+
+{% block body %}
+<nav class="navbar navbar-expand-lg navbar-dark bg-gov-primary py-3 shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="/">
+            <i class="bi bi-buildings-fill"></i>
+            <span>SmartCity Portal</span>
+        </a>
+        <div class="d-flex gap-2">
+            {% if current_user %}
+                <a href="{{ url_for(current_user.role + '.dashboard') }}" class="btn btn-light btn-sm text-primary fw-semibold">Go to Dashboard</a>
+                <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-light btn-sm">Logout</a>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-sm">Login</a>
+                <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-sm text-primary fw-semibold">Citizen Register</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<section class="hero-section py-5">
+    <div class="container py-4">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="badge bg-primary-subtle text-primary mb-3 px-3 py-2 rounded-pill fw-semibold">
+                    Municipal Service &amp; Grievance Platform
+                </span>
+                <h1 class="display-5 fw-bold text-dark mb-3">
+                    Real-Time Civic Issue Reporting &amp; Resolution
+                </h1>
+                <p class="lead text-secondary mb-4">
+                    Report infrastructure, sanitation, water, streetlight, and traffic issues. Track every stage from submission to verified field resolution.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-primary px-4 py-2 fw-semibold">
+                        <i class="bi bi-plus-circle me-1"></i> Report an Issue
+                    </a>
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary px-4 py-2 fw-semibold">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Staff &amp; Citizen Login
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm p-4">
+                    <h2 class="h5 fw-bold mb-3">Supported Service Categories</h2>
+                    <ul class="list-unstyled mb-0 d-grid gap-2 text-secondary">
+                        <li><i class="bi bi-trash3 text-primary me-2"></i> Waste Management</li>
+                        <li><i class="bi bi-droplet text-primary me-2"></i> Water Supply &amp; Leakage</li>
+                        <li><i class="bi bi-lightbulb text-primary me-2"></i> Streetlight Maintenance</li>
+                        <li><i class="bi bi-cone-striped text-primary me-2"></i> Road &amp; Infrastructure</li>
+                        <li><i class="bi bi-stoplights text-primary me-2"></i> Traffic &amp; Public Safety</li>
+                        <li><i class="bi bi-shield-check text-primary me-2"></i> Public Sanitation</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

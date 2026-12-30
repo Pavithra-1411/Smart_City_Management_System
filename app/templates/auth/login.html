@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Login — Smart City Portal{% endblock %}
+{% block body %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card border-0 shadow-sm p-4">
+                <div class="text-center mb-4">
+                    <i class="bi bi-buildings-fill fs-1 text-primary"></i>
+                    <h1 class="h4 fw-bold mt-2">Smart City Portal Login</h1>
+                    <p class="text-muted small">Sign in as Citizen, Administrator, Officer, or Field Worker</p>
+                </div>
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category if category in ['success','danger','warning','info'] else 'info' }} py-2">{{ message }}</div>
+                    {% endfor %}
+                {% endwith %}
+                <form method="POST" action="{{ url_for('auth.login') }}">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Email Address</label>
+                        <input type="email" name="email" class="form-control" required placeholder="name@example.com">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Password</label>
+                        <input type="password" name="password" class="form-control" required placeholder="Enter password">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold">Sign In</button>
+                </form>
+                <div class="text-center mt-3 small">
+                    New citizen? <a href="{{ url_for('auth.register') }}">Create an account</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
