@@ -1,0 +1,61 @@
+:root {
+    --gov-primary: #0f3d6e;
+    --gov-primary-dark: #0a2a4d;
+    --gov-accent: #0ea5e9;
+    --gov-bg: #f4f7fb;
+    --gov-surface: #ffffff;
+    --gov-border: #e2e8f0;
+}
+
+body {
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    background-color: var(--gov-bg);
+    color: #1e293b;
+}
+
+.bg-gov-primary {
+    background-color: var(--gov-primary) !important;
+}
+
+.app-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+.app-sidebar {
+    width: 260px;
+    background-color: var(--gov-primary-dark);
+    color: #e2e8f0;
+    flex-shrink: 0;
+}
+
+.app-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.app-topbar {
+    background-color: var(--gov-surface);
+    border-bottom: 1px solid var(--gov-border);
+}
+
+.hero-section {
+    background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 100%);
+    min-height: calc(100vh - 64px);
+}
+
+@media (max-width: 991.98px) {
+    .app-sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: -260px;
+        z-index: 1040;
+        transition: left 0.25s ease;
+    }
+    .app-sidebar.show {
+        left: 0;
+    }
+}
